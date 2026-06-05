@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/43a92bb5-7574-45f0-b81c-b4833159e07a
+
 # IsJobDone 🎯
 
 IsJobDone is a highly engaging, offline-first productivity and task management app built with React Native and Expo. It transforms the mundane process of checking off to-do lists into a gamified experience, complete with XP tracking, level-ups, and daily streaks.
