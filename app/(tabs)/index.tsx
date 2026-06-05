@@ -1,98 +1,59 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { useTaskStore } from '@/hooks/useTaskStore';
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const { t } = useTranslation();
+  const tasks = useTaskStore(state => state.tasks);
+  
+  const completedTasksCount = tasks.filter(t => t.status === 'completed').length;
+  const totalTasksCount = tasks.length;
+  const progressPercentage = totalTasksCount === 0 ? 0 : Math.round((completedTasksCount / totalTasksCount) * 100);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const ongoingTasks = tasks.filter(t => t.status === 'ongoing');
+
+  return (
+    <ScrollView className="flex-1 bg-background-light dark:bg-background-dark pt-12 px-6">
+      <Text className="text-3xl font-bold text-text-light dark:text-text-dark mb-2">{t('hello')}</Text>
+      <Text className="text-xl text-slate-500 dark:text-slate-400 mb-8">{t('letsGetThingsDone')}</Text>
+
+      {/* Metrics Card */}
+      <View className="bg-primary rounded-2xl p-6 mb-8 shadow-sm">
+        <Text className="text-white text-lg font-medium mb-4">{t('dailyProgression')}</Text>
+        <View className="flex-row items-end mb-2">
+          <Text className="text-white text-4xl font-bold">{progressPercentage}%</Text>
+          <Text className="text-blue-100 ml-2 mb-1">{t('completed')}</Text>
+        </View>
+        <View className="h-2 bg-blue-400 rounded-full overflow-hidden">
+          <View className="h-full bg-white rounded-full" style={{ width: `${progressPercentage}%` }} />
+        </View>
+      </View>
+
+      {/* Ongoing Tasks */}
+      <Text className="text-xl font-bold text-text-light dark:text-text-dark mb-4">{t('ongoingTasks')}</Text>
+      {ongoingTasks.length === 0 ? (
+        <View className="bg-surface-light dark:bg-surface-dark p-6 rounded-2xl border border-slate-200 dark:border-slate-800 items-center shadow-sm">
+          <Text className="text-slate-500 dark:text-slate-400 mb-4 text-center">
+            {t('noOngoingTasks')}
+          </Text>
+          <TouchableOpacity 
+            className="bg-primary px-6 py-3 rounded-full"
+            onPress={() => router.push('/add-task')}
+          >
+            <Text className="text-white font-bold">{t('addTask')}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        ongoingTasks.map(task => (
+          <View key={task.id} className="bg-surface-light dark:bg-surface-dark p-4 rounded-xl mb-3 border-l-4 border-indigo-500 shadow-sm">
+            <Text className="text-lg font-medium text-text-light dark:text-text-dark">{task.name}</Text>
+            <Text className="text-sm text-slate-500 mt-1 capitalize">{t(task.label.toLowerCase())}</Text>
+          </View>
+        ))
+      )}
+      <View className="h-10" />
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
