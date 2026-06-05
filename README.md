@@ -1,50 +1,92 @@
-# Welcome to your Expo app 👋
+# IsJobDone 🎯
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+IsJobDone is a highly engaging, offline-first productivity and task management app built with React Native and Expo. It transforms the mundane process of checking off to-do lists into a gamified experience, complete with XP tracking, level-ups, and daily streaks.
 
-## Get started
+## 🚀 Features
 
-1. Install dependencies
+- **Gamification Engine**: Earn XP for completing tasks, level up your profile, and maintain a daily login streak.
+- **Smart Sub-Tasks**: Break complex tasks into manageable sub-tasks. Each sub-task completion grants bonus XP!
+- **Priority-Based Rewards**: High, Medium, and Low priority tasks grant different amounts of XP.
+- **100% Offline Capable**: All task data, stats, and preferences are stored locally on the device for zero-latency interactions and complete privacy.
+- **Persistent Authentication**: Powered by Firebase Auth with React Native persistence to keep users logged in seamlessly.
+- **Internationalization (i18n)**: Fully localized using `react-i18next`.
+- **Beautiful UI**: Styled completely with NativeWind (TailwindCSS for React Native), featuring a seamless dark/light mode integration.
+- **Local Notifications**: Automated reminders via `expo-notifications` if you have unfinished tasks.
 
+---
+
+## 🏗️ Architecture: MVVM (Model-View-ViewModel)
+
+The application follows a modern React adaptation of the **MVVM architecture**:
+
+- **Model**: Data structures and interfaces (e.g., `Task`, `SubTask`, `User`) define the shape of the data.
+- **ViewModel (Zustand Stores)**: The core business logic resides in custom hooks (`useTaskStore`, `useAuthStore`). These stores act as the ViewModel—they manage the state, calculate gamification metrics (like XP thresholds and streak logic), interact with the local database (`AsyncStorage`), and expose clean methods to the UI.
+- **View**: The UI layer built with Expo Router (inside the `app/` directory). The views simply observe the state from the ViewModel and trigger actions, completely decoupled from data-fetching or complex logic.
+
+---
+
+## 🛠️ Technology Stack
+
+### Core
+- **Framework**: [React Native](https://reactnative.dev/) & [Expo](https://expo.dev/)
+- **Routing**: [Expo Router](https://docs.expo.dev/router/introduction/) (File-based routing)
+- **Language**: TypeScript
+
+### State Management & Architecture
+- **Global State**: [Zustand](https://github.com/pmndrs/zustand)
+- **Local Storage**: `@react-native-async-storage/async-storage` (Used as the primary offline database for tasks and stats)
+
+### Styling & UI
+- **Styling**: [NativeWind](https://www.nativewind.dev/) (Tailwind CSS for React Native)
+- **Icons**: `@expo/vector-icons` (MaterialIcons)
+- **Animations & Gestures**: `react-native-reanimated`, `react-native-gesture-handler`, `react-native-confetti-cannon`
+
+### Backend Services (Firebase)
+- **Authentication**: `firebase/auth` 
+  - *Note*: Firebase is initialized using `getReactNativePersistence(AsyncStorage)` to ensure users stay logged in across app sessions without relying on browser-based persistence.
+- *Firestore was initially used but deprecated in favor of a 100% offline local-storage approach to ensure maximum speed and privacy.*
+
+### Utilities
+- **Localization**: `react-i18next` & `i18next`
+- **Notifications**: `expo-notifications`
+- **Image Picking**: `expo-image-picker`
+
+---
+
+## 📂 Project Structure
+
+```text
+IsJobDone/
+├── app/                      # Expo Router views (The "View" layer)
+│   ├── (auth)/               # Authentication screens (Login, Register)
+│   ├── (tabs)/               # Main bottom-tab screens (Tasks, Dashboard, Profile)
+│   ├── _layout.tsx           # Global app layout, boot sequence, and Level-Up modal
+│   ├── add-task.tsx          # Task creation/editing modal
+│   └── onboarding.tsx        # First-launch welcome screen
+├── hooks/                    # Business Logic (The "ViewModel" layer)
+│   ├── useTaskStore.ts       # Manages Task CRUD, XP, Levels, and AsyncStorage
+│   └── useAuthStore.ts       # Manages Firebase Auth state and user profiles
+├── i18n/                     # Internationalization config and translation files
+├── firebaseConfig.ts         # Firebase initialization and persistence setup
+├── global.css                # NativeWind Tailwind entry point
+├── tailwind.config.js        # Tailwind theme and custom color palette config
+└── package.json              # Project dependencies and scripts
+```
+
+---
+
+## 🚦 Getting Started
+
+1. **Install dependencies**:
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Configure Firebase**:
+   Open `firebaseConfig.ts` and replace the dummy configuration with your actual Firebase Project keys.
 
+3. **Run the app**:
    ```bash
    npx expo start
    ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+   *Press `a` to open in Android emulator, or `i` for iOS simulator.*
